@@ -3,31 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f78c4">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>ことばカード</title>
 <style>
 :root{--bg:#f4f7fb;--ink:#243247;--line:#dfe7ef}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:16px;text-align:center;background:#fff;box-shadow:0 2px 8px #0000000b}h1{margin:0;font-size:1.35rem}header p{margin:5px 0 0;font-size:.9rem}
-main{max-width:900px;margin:auto;padding:12px}.panel{background:#fff;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 12px #26354a0b}
-h2{font-size:1rem;margin:0 0 10px}.sentence{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:64px 16px 16px;text-align:center;background:#fff;box-shadow:0 2px 8px #0000000b}
+h1{margin:0;font-size:1.35rem}
+header p{margin:5px 0 0;font-size:.9rem}
+main{max-width:900px;margin:auto;padding:12px}
+.panel{background:#fff;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 12px #26354a0b}
+h2{font-size:1rem;margin:0 0 10px}
+.sentence{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center}
 .picked{border:2px solid #b7dfff;border-radius:14px;padding:7px 10px;background:#f2faff;display:flex;align-items:center;gap:6px;font-size:1.05rem;font-weight:700}
 .picked button{border:0;background:#ffe1e1;border-radius:50%;width:25px;height:25px;padding:0;font-size:1rem}
 .actions,.categories,.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px}.primary{background:#2f78c4;color:white;font-weight:700}.secondary{background:#e9eef5;color:#243247}
-.categories{margin-top:0}.category{background:#eef2f7}.category.active{background:#2f78c4;color:#fff}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px}
+.primary{background:#2f78c4;color:white;font-weight:700}
+.secondary{background:#e9eef5;color:#243247}
+.categories{margin-top:0}
+.category{background:#eef2f7}
+.category.active{background:#2f78c4;color:#fff}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:145px;font-size:1.05rem;font-weight:700}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:145px;font-size:1.05rem;font-weight:700;transition:background .15s,border-color .15s,box-shadow .15s}
+.card.selected{background:#e4f2ff;border-color:#2f78c4;box-shadow:0 0 0 2px #2f78c433}
 .photo{height:90px;width:100%;display:grid;place-items:center;background:#f6f8fa;border-radius:11px;font-size:3.5rem}
-.card:active{transform:scale(.98);border-color:#69a9e8}.small{font-size:.8rem;color:#68778b;line-height:1.5}
+.card:active{transform:scale(.98);border-color:#69a9e8}
+.small{font-size:.8rem;color:#68778b;line-height:1.5}
 .addrow input{flex:1;min-width:120px;padding:10px;border:1px solid #ccd6e2;border-radius:10px;font:inherit}
+.read-fixed{position:fixed;top:12px;right:12px;z-index:1000;background:#2f78c4;color:#fff;font-weight:700;box-shadow:0 3px 12px #0003;border-radius:999px;padding:11px 15px}
+.read-fixed:active{transform:scale(.97)}
 @media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.photo{height:110px}}
 </style>
 </head>
 <body>
+<button class="read-fixed" onclick="speak()" aria-label="選んだことばを読み上げる">🔊 読み上げ</button>
 <header><h1>🗣️ ことばカード</h1><p>カードをタッチして、自分の気持ちやお願いを伝えよう</p></header>
 <main>
 <section class="panel"><h2>🧩 つくったことば</h2><div id="sentence" class="sentence"><span class="small">下のカードをタッチして並べてね</span></div>
-<div class="actions"><button class="primary" onclick="speak()">🔊 おはなしする</button><button class="secondary" onclick="undo()">↩ ひとつ戻す</button><button class="secondary" onclick="clearSentence()">🧹 ぜんぶ消す</button></div></section>
+<div class="actions"><button class="secondary" onclick="undo()">↩ ひとつ戻す</button><button class="secondary" onclick="clearSentence()">🧹 ぜんぶ消す</button></div></section>
 <section class="panel"><h2>カードの種類</h2><div id="categories" class="categories"></div></section>
 <section class="panel"><h2>カードを選んでね</h2><div id="cards" class="cards"></div></section>
 <section class="panel"><h2>➕ カードを追加</h2><div class="addrow"><input id="newWord" placeholder="ことば（例：パン）" aria-label="追加することば"><input id="newEmoji" placeholder="絵文字（例：🍞）" aria-label="絵文字" style="max-width:100px"><button class="primary" onclick="addCard()">追加</button></div><p class="small">この初期版では写真の代わりに絵文字を表示しています。あとから実物写真に差し替える仕様にできます。</p></section>
@@ -51,12 +69,13 @@ let selected=[],category="ぜんぶ";
 function esc(s){return s.replaceAll("&","&amp;").replaceAll("'","&#39;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
 function renderCategories(){let cats=["ぜんぶ",...new Set(cardsData.map(x=>x.cat))];document.getElementById("categories").innerHTML=cats.map(c=>`<button class="category ${category===c?'active':''}" onclick="setCategory('${esc(c)}')">${c}</button>`).join("")}
 function setCategory(c){category=c;renderCategories();renderCards()}
-function renderCards(){let list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);document.getElementById("cards").innerHTML=list.map(x=>`<button class="card" onclick="pick('${esc(x.word)}')"><span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span><span>${x.word}</span></button>`).join("")}
+function renderCards(){let list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);document.getElementById("cards").innerHTML=list.map(x=>`<button class="card ${selected.includes(x.word)?'selected':''}" aria-pressed="${selected.includes(x.word)}" onclick="pick('${esc(x.word)}')"><span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span><span>${x.word}</span></button>`).join("")}
 function renderSentence(){let el=document.getElementById("sentence");el.innerHTML=selected.length?selected.map((x,i)=>`<span class="picked">${x}<button aria-label="${esc(x)}を削除" onclick="removeAt(${i})">×</button></span>`).join(""):'<span class="small">下のカードをタッチして並べてね</span>'}
-function pick(w){selected.push(w);renderSentence()}
-function removeAt(i){selected.splice(i,1);renderSentence()}
-function undo(){selected.pop();renderSentence()}
-function clearSentence(){selected=[];renderSentence()}
+function refresh(){renderSentence();renderCards()}
+function pick(w){selected.push(w);refresh()}
+function removeAt(i){selected.splice(i,1);refresh()}
+function undo(){selected.pop();refresh()}
+function clearSentence(){selected=[];refresh()}
 function speak(){if(!selected.length)return;if(!("speechSynthesis" in window)){alert("この端末では音声読み上げが利用できません");return}let u=new SpeechSynthesisUtterance(selected.join("、"));u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
 function addCard(){let word=document.getElementById("newWord").value.trim(),symbol=document.getElementById("newEmoji").value.trim()||"📷";if(!word)return;cardsData.push({word,symbol,cat:"追加"});document.getElementById("newWord").value="";document.getElementById("newEmoji").value="";category="ぜんぶ";renderCategories();renderCards()}
 renderCategories();renderCards();renderSentence();
