@@ -72,7 +72,15 @@ function setCategory(c){category=c;renderCategories();renderCards()}
 function renderCards(){let list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);document.getElementById("cards").innerHTML=list.map(x=>`<button class="card ${selected.includes(x.word)?'selected':''}" aria-pressed="${selected.includes(x.word)}" onclick="pick('${esc(x.word)}')"><span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span><span>${x.word}</span></button>`).join("")}
 function renderSentence(){let el=document.getElementById("sentence");el.innerHTML=selected.length?selected.map((x,i)=>`<span class="picked">${x}<button aria-label="${esc(x)}を削除" onclick="removeAt(${i})">×</button></span>`).join(""):'<span class="small">下のカードをタッチして並べてね</span>'}
 function refresh(){renderSentence();renderCards()}
-function pick(w){selected.push(w);refresh()}
+function pick(w){
+  const i = selected.indexOf(w);
+  if(i >= 0){
+    selected.splice(i, 1);
+  } else {
+    selected.push(w);
+  }
+  refresh();
+}
 function removeAt(i){selected.splice(i,1);refresh()}
 function undo(){selected.pop();refresh()}
 function clearSentence(){selected=[];refresh()}
