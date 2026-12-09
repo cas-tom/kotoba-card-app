@@ -9,219 +9,151 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>ことばカード</title>
 <style>
-:root{--bg:#f4f7fb;--ink:#243247;--line:#dfe7ef}
+:root{--blue:#2f78c4;--blue-light:#eaf4ff;--ink:#263238;--line:#d8e2ec;--bg:#f5f8fc}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:64px 16px 16px;text-align:center;background:#fff;box-shadow:0 2px 8px #0000000b}
-h1{margin:0;font-size:1.35rem}
-header p{margin:5px 0 0;font-size:.9rem}
-main{max-width:900px;margin:auto;padding:12px}
-.panel{background:#fff;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 12px #26354a0b}
-h2{font-size:1rem;margin:0 0 10px}
-.sentence{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center}
-.picked{border:2px solid #b7dfff;border-radius:14px;padding:7px 10px;background:#f2faff;display:flex;align-items:center;gap:6px;font-size:1.05rem;font-weight:700}
-.picked button{border:0;background:#ffe1e1;border-radius:50%;width:25px;height:25px;padding:0;font-size:1rem}
-.actions,.categories,.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px}
-.primary{background:#2f78c4;color:white;font-weight:700}
-.secondary{background:#e9eef5;color:#243247}
-.categories{margin-top:0}
-.category{background:#eef2f7}
-.category.active{background:#2f78c4;color:#fff}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:145px;font-size:1.05rem;font-weight:700;transition:background .15s,border-color .15s,box-shadow .15s}
-.card.selected{background:#e4f2ff;border-color:#2f78c4;box-shadow:0 0 0 2px #2f78c433}
-.photo{height:90px;width:100%;display:grid;place-items:center;background:#f6f8fa;border-radius:11px;font-size:3.5rem}
-.card:active{transform:scale(.98);border-color:#69a9e8}
-.small{font-size:.8rem;color:#68778b;line-height:1.5}
-.addrow input{flex:1;min-width:120px;padding:10px;border:1px solid #ccd6e2;border-radius:10px;font:inherit}
-.read-fixed{position:fixed;top:12px;right:12px;z-index:1000;background:#2f78c4;color:#fff;font-weight:700;box-shadow:0 3px 12px #0003;border-radius:999px;padding:11px 15px}
-.read-fixed:active{transform:scale(.97)}
-@media(min-width:600px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.photo{height:110px}}
+body{margin:0;padding:14px;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+header{text-align:center;margin:2px 0 14px}
+h1{font-size:1.55rem;margin:0;color:var(--blue)}
+#categoryButtons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.category-btn{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:22px;padding:9px 14px;font-size:1rem;font-weight:700;cursor:pointer}
+.category-btn.active{background:var(--blue);color:#fff}
+#sentenceBox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;min-height:58px}
+#sentenceLabel{font-size:.8rem;color:#607080;margin-bottom:5px}
+#sentence{font-size:1.35rem;font-weight:700;overflow-wrap:anywhere;min-height:1.5em}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;justify-content:center}
+.action-btn{border:0;border-radius:12px;padding:10px 13px;font-size:1rem;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+.action-btn.secondary{background:#e4edf6;color:#30465a}
+.action-btn.danger{background:#e76a6a;color:#fff}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{min-height:100px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:1.12rem;font-weight:700;cursor:pointer;user-select:none;transition:background .12s,border-color .12s}
+.card .emoji{font-size:2rem;line-height:1.2}
+.card.selected{background:#cfe8ff;border-color:var(--blue);box-shadow:0 0 0 2px #a9d4ff inset}
+.kana-section{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:2px}
+.kana-title{font-size:1rem;font-weight:800;color:var(--blue);margin:0 0 8px}
+.kana-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kana-card{min-height:56px;font-size:1.5rem;padding:6px 2px;border-radius:10px}
+.kana-card .emoji{display:none}
+.kana-grid.yoon-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kana-grid.yoon-grid .kana-card{font-size:1.35rem}
+#addArea{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+#addArea h2{font-size:1.05rem;margin:0 0 10px;color:var(--blue)}
+.add-row{display:flex;gap:8px;flex-wrap:wrap}
+.add-row input,.add-row select{flex:1;min-width:110px;border:1px solid #b9c9d8;border-radius:10px;padding:10px;font-size:1rem;background:#fff}
+.add-row button{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:1rem}
+.note{font-size:.8rem;color:#687987;margin:8px 0 0}
+@media(min-width:600px){body{max-width:850px;margin:0 auto}#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.kana-section{padding:14px}.kana-card{min-height:66px;font-size:1.8rem}}
 </style>
 </head>
 <body>
-<button class="read-fixed" onclick="speak()" aria-label="選んだことばを読み上げる">🔊 読み上げ</button>
-<header><h1>🗣️ ことばカード</h1><p>カードをタッチして、自分の気持ちやお願いを伝えよう</p></header>
-<main>
-<section class="panel"><h2>🧩 つくったことば</h2><div id="sentence" class="sentence"><span class="small">下のカードをタッチして並べてね</span></div>
-<div class="actions"><button class="secondary" onclick="undo()">↩ ひとつ戻す</button><button class="secondary" onclick="clearSentence()">🧹 ぜんぶ消す</button></div></section>
-<section class="panel"><h2>カードの種類</h2><div id="categories" class="categories"></div></section>
-<section class="panel"><h2>カードを選んでね</h2><div id="cards" class="cards"></div></section>
-<section class="panel"><h2>➕ カードを追加</h2><div class="addrow"><input id="newWord" placeholder="ことば（例：パン）" aria-label="追加することば"><input id="newEmoji" placeholder="絵文字（例：🍞）" aria-label="絵文字" style="max-width:100px"><button class="primary" onclick="addCard()">追加</button></div><p class="small">この初期版では写真の代わりに絵文字を表示しています。あとから実物写真に差し替える仕様にできます。</p></section>
-</main>
+<header><h1>ことばカード 🐾</h1></header>
+<nav id="categoryButtons" aria-label="カードの種類"></nav>
+<section id="sentenceBox" aria-live="polite">
+  <div id="sentenceLabel">えらんだことば</div>
+  <div id="sentence"></div>
+</section>
+<div class="actions">
+  <button class="action-btn" id="speakBtn">🔊 よみあげる</button>
+  <button class="action-btn secondary" id="undoBtn">↩ ひとつ戻す</button>
+  <button class="action-btn danger" id="clearBtn">ぜんぶ消す</button>
+</div>
+<main id="cards"></main>
+<section id="addArea">
+  <h2>➕ カードを追加</h2>
+  <div class="add-row">
+    <input id="newWord" type="text" maxlength="30" placeholder="ことば（例：おやつ）" aria-label="追加することば">
+    <select id="newCategory" aria-label="カードの種類">
+      <option value="のみもの">のみもの</option><option value="たべもの">たべもの</option><option value="せいかつ">せいかつ</option><option value="おねがい">おねがい</option><option value="追加">追加</option>
+    </select>
+    <button id="addBtn">追加する</button>
+  </div>
+  <p class="note">追加したカードは、この端末のブラウザに保存されます。</p>
+</section>
 <script>
-const cardsData=[
-{word:"みず",symbol:"💧",cat:"のみもの"},{word:"ジュース",symbol:"🧃",cat:"のみもの"},
-{word:"ラーメン",symbol:"🍜",cat:"たべもの"},{word:"カレー",symbol:"🍛",cat:"たべもの"},
-{word:"ハンバーグ",symbol:"🍔",cat:"たべもの"},{word:"チキンナゲット",symbol:"🍗",cat:"たべもの"},
-{word:"おにく",symbol:"🥩",cat:"たべもの"},{word:"さかな",symbol:"🐟",cat:"たべもの"},
-{word:"しろごはん",symbol:"🍚",cat:"たべもの"},
-{word:"はみがき",symbol:"🪥",cat:"せいかつ"},{word:"てあらい",symbol:"🧼",cat:"せいかつ"},
-{word:"おふろ",symbol:"🛁",cat:"せいかつ"},{word:"トイレ（おしっこ）",symbol:"🚽",cat:"せいかつ"},
-{word:"トイレ（うんち）",symbol:"💩",cat:"せいかつ"},{word:"ベッド",symbol:"🛏️",cat:"せいかつ"},
-{word:"ほしい",symbol:"🙋",cat:"おねがい"},{word:"ねむい",symbol:"😴",cat:"おねがい"},
-{word:"もっと",symbol:"➕",cat:"おねがい"},{word:"いきたい",symbol:"🚶",cat:"おねがい"},
-{word:"てつだって",symbol:"🆘",cat:"おねがい"},{word:"まって",symbol:"✋",cat:"おねがい"},
-{word:"しずかにして",symbol:"🤫",cat:"おねがい"},{word:"いや",symbol:"🙅",cat:"おねがい"}
+const baseCards = [
+ {word:"みず",emoji:"💧",category:"のみもの"},{word:"ジュース",emoji:"🧃",category:"のみもの"},
+ {word:"ラーメン",emoji:"🍜",category:"たべもの"},{word:"カレー",emoji:"🍛",category:"たべもの"},{word:"ハンバーグ",emoji:"🍖",category:"たべもの"},
+ {word:"チキンナゲット",emoji:"🍗",category:"たべもの"},{word:"おにく",emoji:"🥩",category:"たべもの"},{word:"さかな",emoji:"🐟",category:"たべもの"},{word:"しろごはん",emoji:"🍚",category:"たべもの"},
+ {word:"はみがき",emoji:"🪥",category:"せいかつ"},{word:"てあらい",emoji:"🧼",category:"せいかつ"},{word:"おふろ",emoji:"🛁",category:"せいかつ"},
+ {word:"トイレ（おしっこ）",emoji:"🚽",category:"せいかつ"},{word:"トイレ（うんち）",emoji:"🚽",category:"せいかつ"},{word:"ベッド",emoji:"🛏️",category:"せいかつ"},
+ {word:"ほしい",emoji:"🙋",category:"おねがい"},{word:"ねむい",emoji:"😴",category:"おねがい"},{word:"もっと",emoji:"➕",category:"おねがい"},
+ {word:"いきたい",emoji:"➡️",category:"おねがい"},{word:"てつだって",emoji:"🤝",category:"おねがい"},{word:"まって",emoji:"✋",category:"おねがい"},{word:"しずかにして",emoji:"🤫",category:"おねがい"},{word:"いや",emoji:"🙅",category:"おねがい"}
 ];
-
-// ひらがなカード
-const kanaData=[];
-
-// 基本のひらがな
-const basicKana="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
-
-basicKana.split("").forEach(w=>{
-  kanaData.push({word:w,symbol:w});
-});
-
-// 濁音
-const dakuten="がぎぐげござじずぜぞだぢづでどばびぶべぼ";
-
-dakuten.split("").forEach(w=>{
-  kanaData.push({word:w,symbol:w});
-});
-
-// 半濁音
-const handakuten="ぱぴぷぺぽ";
-
-handakuten.split("").forEach(w=>{
-  kanaData.push({word:w,symbol:w});
-});
-
-// 拗音
-const yoonBase=["き","ぎ","し","じ","ち","ぢ","に","ひ","び","ぴ","み","り"];
-const smallKana=["ゃ","ゅ","ょ"];
-
-yoonBase.forEach(base=>{
-  smallKana.forEach(small=>{
-    const w=base+small;
-    kanaData.push({word:w,symbol:w});
+const kanaGroups = [
+ {title:"あ行",items:["あ","い","う","え","お"]},
+ {title:"か行",items:["か","き","く","け","こ"]},
+ {title:"さ行",items:["さ","し","す","せ","そ"]},
+ {title:"た行",items:["た","ち","つ","て","と"]},
+ {title:"な行",items:["な","に","ぬ","ね","の"]},
+ {title:"は行",items:["は","ひ","ふ","へ","ほ"]},
+ {title:"ま行",items:["ま","み","む","め","も"]},
+ {title:"や行",items:["や","ゆ","よ"]},
+ {title:"ら行",items:["ら","り","る","れ","ろ"]},
+ {title:"わ行",items:["わ","を","ん"]},
+ {title:"が行（濁音）",items:["が","ぎ","ぐ","げ","ご"]},
+ {title:"ざ行（濁音）",items:["ざ","じ","ず","ぜ","ぞ"]},
+ {title:"だ行（濁音）",items:["だ","ぢ","づ","で","ど"]},
+ {title:"ば行（濁音）",items:["ば","び","ぶ","べ","ぼ"]},
+ {title:"ぱ行（半濁音）",items:["ぱ","ぴ","ぷ","ぺ","ぽ"]},
+ ...["き","ぎ","し","じ","ち","ぢ","に","ひ","び","ぴ","み","り"].map(x=>({title:x+"ゃ・"+x+"ゅ・"+x+"ょ",items:[x+"ゃ",x+"ゅ",x+"ょ"],yoon:true}))
+];
+let addedCards=[];
+try{addedCards=JSON.parse(localStorage.getItem("kotobaAddedCards")||"[]");if(!Array.isArray(addedCards))addedCards=[];}catch(e){addedCards=[];}
+let selected=[];
+let activeCategory="ぜんぶ";
+const categoriesEl=document.getElementById("categoryButtons");
+const cardsEl=document.getElementById("cards");
+const sentenceEl=document.getElementById("sentence");
+function allCards(){return [...baseCards,...addedCards];}
+function updateSentence(){sentenceEl.textContent=selected.join("、");}
+function makeCategoryButtons(){
+ const categories=["ぜんぶ",...new Set(allCards().map(c=>c.category)),"ひらがな"];
+ categoriesEl.innerHTML="";
+ categories.forEach(category=>{
+  const btn=document.createElement("button");btn.className="category-btn"+(activeCategory===category?" active":"");btn.textContent=category;
+  btn.addEventListener("click",()=>{activeCategory=category;makeCategoryButtons();renderCards();});categoriesEl.appendChild(btn);
+ });
+}
+function toggleWord(word){const index=selected.indexOf(word);if(index>=0)selected.splice(index,1);else selected.push(word);updateSentence();renderCards();}
+function renderKana(){
+ kanaGroups.forEach(group=>{
+  const section=document.createElement("section");section.className="kana-section";
+  const title=document.createElement("h2");title.className="kana-title";title.textContent=group.title;section.appendChild(title);
+  const grid=document.createElement("div");grid.className="kana-grid"+(group.yoon?" yoon-grid":"");
+  group.items.forEach(kana=>{
+   const btn=document.createElement("button");btn.className="card kana-card"+(selected.includes(kana)?" selected":"");btn.type="button";btn.textContent=kana;
+   btn.setAttribute("aria-pressed",String(selected.includes(kana)));btn.addEventListener("click",()=>toggleWord(kana));grid.appendChild(btn);
   });
-});
-
-let selected=[],category="ぜんぶ";
-
-function esc(s){
-  return s.replaceAll("&","&amp;")
-          .replaceAll("'","&#39;")
-          .replaceAll('"',"&quot;")
-          .replaceAll("<","&lt;")
-          .replaceAll(">","&gt;");
+  section.appendChild(grid);cardsEl.appendChild(section);
+ });
 }
-
-function renderCategories(){
-  let cats=["ぜんぶ",...new Set(cardsData.map(x=>x.cat)),"ひらがな"];
-
-  document.getElementById("categories").innerHTML=
-    cats.map(c=>`<button class="category ${category===c?'active':''}" onclick="setCategory('${esc(c)}')">${c}</button>`).join("");
-}
-
-function setCategory(c){
-  category=c;
-  renderCategories();
-  renderCards();
-}
-
 function renderCards(){
-  let list;
-
-  if(category==="ひらがな"){
-    list=kanaData;
-  }else{
-    list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);
-  }
-
-  document.getElementById("cards").innerHTML=
-    list.map(x=>`
-      <button class="card ${selected.includes(x.word)?'selected':''}"
-        aria-pressed="${selected.includes(x.word)}"
-        onclick="pick('${esc(x.word)}')">
-        <span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span>
-        <span>${x.word}</span>
-      </button>
-    `).join("");
+ cardsEl.innerHTML="";
+ if(activeCategory==="ひらがな"){renderKana();return;}
+ const shown=allCards().filter(card=>activeCategory==="ぜんぶ"||card.category===activeCategory);
+ shown.forEach(card=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="card"+(selected.includes(card.word)?" selected":"");
+  btn.setAttribute("aria-pressed",String(selected.includes(card.word)));
+  const emoji=document.createElement("span");emoji.className="emoji";emoji.textContent=card.emoji||"💬";
+  const word=document.createElement("span");word.textContent=card.word;
+  btn.append(emoji,word);btn.addEventListener("click",()=>toggleWord(card.word));cardsEl.appendChild(btn);
+ });
 }
-
-function renderSentence(){
-  let el=document.getElementById("sentence");
-
-  el.innerHTML=selected.length
-    ?selected.map((x,i)=>`
-      <span class="picked">
-        ${x}
-        <button aria-label="${esc(x)}を削除" onclick="removeAt(${i})">×</button>
-      </span>
-    `).join("")
-    :'<span class="small">下のカードをタッチして並べてね</span>';
-}
-
-function refresh(){
-  renderSentence();
-  renderCards();
-}
-
-function pick(w){
-  const i=selected.indexOf(w);
-
-  if(i>=0){
-    selected.splice(i,1);
-  }else{
-    selected.push(w);
-  }
-
-  refresh();
-}
-
-function removeAt(i){
-  selected.splice(i,1);
-  refresh();
-}
-
-function undo(){
-  selected.pop();
-  refresh();
-}
-
-function clearSentence(){
-  selected=[];
-  refresh();
-}
-
-function speak(){
-  if(!selected.length)return;
-
-  if(!("speechSynthesis" in window)){
-    alert("この端末では音声読み上げが利用できません");
-    return;
-  }
-
-  let u=new SpeechSynthesisUtterance(selected.join("、"));
-  u.lang="ja-JP";
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
-}
-
-function addCard(){
-  let word=document.getElementById("newWord").value.trim();
-  let symbol=document.getElementById("newEmoji").value.trim()||"📷";
-
-  if(!word)return;
-
-  cardsData.push({word,symbol,cat:"追加"});
-
-  document.getElementById("newWord").value="";
-  document.getElementById("newEmoji").value="";
-
-  category="ぜんぶ";
-  renderCategories();
-  renderCards();
-}
-
-renderCategories();
-renderCards();
-renderSentence();
+document.getElementById("speakBtn").addEventListener("click",()=>{
+ if(!selected.length)return;
+ if(!("speechSynthesis" in window)){alert("この端末では読み上げに対応していません。");return;}
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(selected.join("、"));utterance.lang="ja-JP";utterance.rate=0.85;window.speechSynthesis.speak(utterance);
+});
+document.getElementById("undoBtn").addEventListener("click",()=>{selected.pop();updateSentence();renderCards();});
+document.getElementById("clearBtn").addEventListener("click",()=>{selected=[];updateSentence();renderCards();});
+document.getElementById("addBtn").addEventListener("click",()=>{
+ const input=document.getElementById("newWord");const word=input.value.trim();const category=document.getElementById("newCategory").value;
+ if(!word){alert("追加することばを入力してね。");input.focus();return;}
+ if(allCards().some(card=>card.word===word)){alert("同じことばのカードがすでにあるよ。");return;}
+ addedCards.push({word,emoji:"💬",category});
+ try{localStorage.setItem("kotobaAddedCards",JSON.stringify(addedCards));}catch(e){alert("保存できなかったよ。端末の保存設定を確認してね。");}
+ input.value="";activeCategory=category;makeCategoryButtons();renderCards();
+});
+makeCategoryButtons();renderCards();updateSentence();
 </script>
 </body>
 </html>
