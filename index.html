@@ -65,28 +65,163 @@ const cardsData=[
 {word:"てつだって",symbol:"🆘",cat:"おねがい"},{word:"まって",symbol:"✋",cat:"おねがい"},
 {word:"しずかにして",symbol:"🤫",cat:"おねがい"},{word:"いや",symbol:"🙅",cat:"おねがい"}
 ];
+
+// ひらがなカード
+const kanaData=[];
+
+// 基本のひらがな
+const basicKana="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+
+basicKana.split("").forEach(w=>{
+  kanaData.push({word:w,symbol:w});
+});
+
+// 濁音
+const dakuten="がぎぐげござじずぜぞだぢづでどばびぶべぼ";
+
+dakuten.split("").forEach(w=>{
+  kanaData.push({word:w,symbol:w});
+});
+
+// 半濁音
+const handakuten="ぱぴぷぺぽ";
+
+handakuten.split("").forEach(w=>{
+  kanaData.push({word:w,symbol:w});
+});
+
+// 拗音
+const yoonBase=["き","ぎ","し","じ","ち","ぢ","に","ひ","び","ぴ","み","り"];
+const smallKana=["ゃ","ゅ","ょ"];
+
+yoonBase.forEach(base=>{
+  smallKana.forEach(small=>{
+    const w=base+small;
+    kanaData.push({word:w,symbol:w});
+  });
+});
+
 let selected=[],category="ぜんぶ";
-function esc(s){return s.replaceAll("&","&amp;").replaceAll("'","&#39;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
-function renderCategories(){let cats=["ぜんぶ",...new Set(cardsData.map(x=>x.cat))];document.getElementById("categories").innerHTML=cats.map(c=>`<button class="category ${category===c?'active':''}" onclick="setCategory('${esc(c)}')">${c}</button>`).join("")}
-function setCategory(c){category=c;renderCategories();renderCards()}
-function renderCards(){let list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);document.getElementById("cards").innerHTML=list.map(x=>`<button class="card ${selected.includes(x.word)?'selected':''}" aria-pressed="${selected.includes(x.word)}" onclick="pick('${esc(x.word)}')"><span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span><span>${x.word}</span></button>`).join("")}
-function renderSentence(){let el=document.getElementById("sentence");el.innerHTML=selected.length?selected.map((x,i)=>`<span class="picked">${x}<button aria-label="${esc(x)}を削除" onclick="removeAt(${i})">×</button></span>`).join(""):'<span class="small">下のカードをタッチして並べてね</span>'}
-function refresh(){renderSentence();renderCards()}
+
+function esc(s){
+  return s.replaceAll("&","&amp;")
+          .replaceAll("'","&#39;")
+          .replaceAll('"',"&quot;")
+          .replaceAll("<","&lt;")
+          .replaceAll(">","&gt;");
+}
+
+function renderCategories(){
+  let cats=["ぜんぶ",...new Set(cardsData.map(x=>x.cat)),"ひらがな"];
+
+  document.getElementById("categories").innerHTML=
+    cats.map(c=>`<button class="category ${category===c?'active':''}" onclick="setCategory('${esc(c)}')">${c}</button>`).join("");
+}
+
+function setCategory(c){
+  category=c;
+  renderCategories();
+  renderCards();
+}
+
+function renderCards(){
+  let list;
+
+  if(category==="ひらがな"){
+    list=kanaData;
+  }else{
+    list=cardsData.filter(x=>category==="ぜんぶ"||x.cat===category);
+  }
+
+  document.getElementById("cards").innerHTML=
+    list.map(x=>`
+      <button class="card ${selected.includes(x.word)?'selected':''}"
+        aria-pressed="${selected.includes(x.word)}"
+        onclick="pick('${esc(x.word)}')">
+        <span class="photo" role="img" aria-label="${esc(x.word)}">${x.symbol}</span>
+        <span>${x.word}</span>
+      </button>
+    `).join("");
+}
+
+function renderSentence(){
+  let el=document.getElementById("sentence");
+
+  el.innerHTML=selected.length
+    ?selected.map((x,i)=>`
+      <span class="picked">
+        ${x}
+        <button aria-label="${esc(x)}を削除" onclick="removeAt(${i})">×</button>
+      </span>
+    `).join("")
+    :'<span class="small">下のカードをタッチして並べてね</span>';
+}
+
+function refresh(){
+  renderSentence();
+  renderCards();
+}
+
 function pick(w){
-  const i = selected.indexOf(w);
-  if(i >= 0){
-    selected.splice(i, 1);
-  } else {
+  const i=selected.indexOf(w);
+
+  if(i>=0){
+    selected.splice(i,1);
+  }else{
     selected.push(w);
   }
+
   refresh();
 }
-function removeAt(i){selected.splice(i,1);refresh()}
-function undo(){selected.pop();refresh()}
-function clearSentence(){selected=[];refresh()}
-function speak(){if(!selected.length)return;if(!("speechSynthesis" in window)){alert("この端末では音声読み上げが利用できません");return}let u=new SpeechSynthesisUtterance(selected.join("、"));u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
-function addCard(){let word=document.getElementById("newWord").value.trim(),symbol=document.getElementById("newEmoji").value.trim()||"📷";if(!word)return;cardsData.push({word,symbol,cat:"追加"});document.getElementById("newWord").value="";document.getElementById("newEmoji").value="";category="ぜんぶ";renderCategories();renderCards()}
-renderCategories();renderCards();renderSentence();
+
+function removeAt(i){
+  selected.splice(i,1);
+  refresh();
+}
+
+function undo(){
+  selected.pop();
+  refresh();
+}
+
+function clearSentence(){
+  selected=[];
+  refresh();
+}
+
+function speak(){
+  if(!selected.length)return;
+
+  if(!("speechSynthesis" in window)){
+    alert("この端末では音声読み上げが利用できません");
+    return;
+  }
+
+  let u=new SpeechSynthesisUtterance(selected.join("、"));
+  u.lang="ja-JP";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function addCard(){
+  let word=document.getElementById("newWord").value.trim();
+  let symbol=document.getElementById("newEmoji").value.trim()||"📷";
+
+  if(!word)return;
+
+  cardsData.push({word,symbol,cat:"追加"});
+
+  document.getElementById("newWord").value="";
+  document.getElementById("newEmoji").value="";
+
+  category="ぜんぶ";
+  renderCategories();
+  renderCards();
+}
+
+renderCategories();
+renderCards();
+renderSentence();
 </script>
 </body>
 </html>
